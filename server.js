@@ -298,9 +298,13 @@ const loginLimiter = rateLimit({windowMs:15*60*1000, limit:10, standardHeaders:t
 const requireAuth = (req,res,next) => req.session.user ? next() : res.status(401).json({error:"يلزم تسجيل الدخول."});
 const requireAdmin = (req,res,next) => req.session.user?.role === "admin" ? next() : res.status(403).json({error:"هذه الصلاحية للإدارة فقط."});
 const csrf = (req,res,next) => {
+  if (req.path === "/login" && req.method === "POST") return next();
+
   if (["POST","PUT","PATCH","DELETE"].includes(req.method)) {
     const token = req.get("x-csrf-token");
-    if (!req.session.csrfToken || token !== req.session.csrfToken) return res.status(403).json({error:"انتهت صلاحية الجلسة. حدّث الصفحة وسجّل الدخول مجدداً."});
+    if (!req.session.csrfToken || token !== req.session.csrfToken) {
+      return res.status(403).json({error:"انتهت صلاحية الجلسة. حدّث الصفحة وسجّل الدخول مجدداً."});
+    }
   }
   next();
 };

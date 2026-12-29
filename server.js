@@ -284,6 +284,7 @@ app.use(helmet({ contentSecurityPolicy: {
 }}));
 app.use(express.json({limit:"40kb"}));
 app.use(express.urlencoded({extended:false,limit:"20kb"}));
+app.set("trust proxy", 1);
 app.use(session({
   store: new SQLiteStore({ db: "sessions.sqlite", dir: DATA_DIR, concurrentDB: true }),
   secret: process.env.SESSION_SECRET || "development-only-change-this-secret-before-deployment",
